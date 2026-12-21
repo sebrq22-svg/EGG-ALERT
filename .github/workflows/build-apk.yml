@@ -1,3 +1,4 @@
+
 name: Construir EGG ALERT APK
 
 on:
@@ -8,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -22,6 +24,20 @@ jobs:
         run: |
           unzip -o EGG_ALERT_android.zip -d proyecto
           cp -r proyecto/* .
+
+      - name: Corregir compatibilidad Java 17
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace("JavaVersion.VERSION_1_8", "JavaVersion.VERSION_17")
+          s = s.replace('sourceCompatibility = "1.8"', 'sourceCompatibility = "17"')
+          s = s.replace('targetCompatibility = "1.8"', 'targetCompatibility = "17"')
+          s = s.replace('jvmTarget = "1.8"', 'jvmTarget = "17"')
+          p.write_text(s)
+          print(s)
+          PY
 
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
